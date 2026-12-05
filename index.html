@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#005b9f">
+    <title>Saúde Favela-Lite</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        /* CSS embutido: Zero requisições HTTP adicionais para garantir carregamento imediato */
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 0; 
+            background-color: #f4f4f9; 
+            color: #333; 
+        }
+        header { 
+            background-color: #005b9f; 
+            color: white; 
+            padding: 20px; 
+            text-align: center; 
+        }
+        main { 
+            padding: 20px; 
+        }
+        .card { 
+            background: white; 
+            padding: 20px; 
+            margin-bottom: 15px; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1); 
+        }
+        button { 
+            background-color: #008542; 
+            color: white; 
+            border: none; 
+            padding: 15px; 
+            width: 100%; 
+            border-radius: 5px; 
+            font-size: 16px; 
+            font-weight: bold; 
+            cursor: pointer; 
+        }
+        .offline-badge { 
+            display: none; 
+            background: #d9534f; 
+            color: white; 
+            text-align: center; 
+            padding: 8px; 
+            font-size: 14px; 
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div id="offline-alert" class="offline-badge" role="alert">
+        Conexão perdida. Modo Offline Ativo.
+    </div>
+    
+    <header>
+        <h1 style="margin: 0; font-size: 1.5rem;">Saúde Favela-Lite</h1>
+        <p style="margin: 5px 0 0 0; font-size: 0.9rem;">Interface Rápida e-SUS APS</p>
+    </header>
+
+    <main>
+        <div class="card">
+            <h2 style="font-size: 1.2rem; margin-top: 0;">Nova Consulta</h2>
+            <p>Agende seu atendimento na UBS mais próxima.</p>
+            <button aria-label="Iniciar fluxo de agendamento de consulta" onclick="iniciarAgendamento()">Agendar Agora</button>
+        </div>
+
+        <div class="card">
+            <h2 style="font-size: 1.2rem; margin-top: 0;">Minhas Consultas</h2>
+            <p>Histórico e acompanhamento de exames.</p>
+            <button aria-label="Ver histórico de consultas" style="background-color: #555;">Ver Histórico</button>
+        </div>
+    </main>
+
+    <script>
+        // Registra o motor PWA (Service Worker) no navegador
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('Service Worker instalado no escopo:', reg.scope))
+                    .catch(err => console.error('Erro no Service Worker:', err));
+            });
+        }
+
+        // Listeners para o comportamento visual offline/online
+        window.addEventListener('offline', () => document.getElementById('offline-alert').style.display = 'block');
+        window.addEventListener('online', () => document.getElementById('offline-alert').style.display = 'none');
+
+        // Simulação transacional para o MVP
+        function iniciarAgendamento() {
+            alert('MVP: Integração com IndexedDB chamada com sucesso. Agendamento salvo localmente.');
+        }
+    </script>
+</body>
+</html>
