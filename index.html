@@ -1,99 +1,226 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#005b9f">
-    <title>Saúde Favela-Lite</title>
-    <link rel="manifest" href="manifest.json">
-    <style>
-        
-        body { 
-            font-family: Arial, sans-serif; 
-            margin: 0; 
-            background-color: #f4f4f9; 
-            color: #333; 
-        }
-        header { 
-            background-color: #005b9f; 
-            color: white; 
-            padding: 20px; 
-            text-align: center; 
-        }
-        main { 
-            padding: 20px; 
-        }
-        .card { 
-            background: white; 
-            padding: 20px; 
-            margin-bottom: 15px; 
-            border-radius: 8px; 
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1); 
-        }
-        button { 
-            background-color: #008542; 
-            color: white; 
-            border: none; 
-            padding: 15px; 
-            width: 100%; 
-            border-radius: 5px; 
-            font-size: 16px; 
-            font-weight: bold; 
-            cursor: pointer; 
-        }
-        .offline-badge { 
-            display: none; 
-            background: #d9534f; 
-            color: white; 
-            text-align: center; 
-            padding: 8px; 
-            font-size: 14px; 
-            font-weight: bold;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#005b9f">
+<title>Saúde Favela-Lite</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;font-size:1rem;line-height:1.5;margin:0;background:#f4f4f9;color:#222}
+header{background:#005b9f;color:#fff;padding:1rem;text-align:center}
+header h1{margin:0;font-size:1.5rem}
+header p{margin:.25rem 0 0;font-size:.9rem}
+main{padding:1rem;max-width:40rem;margin:0 auto}
+.card{background:#fff;padding:1rem;margin-bottom:1rem;border-radius:8px;box-shadow:0 2px 4px rgba(0,0,0,.1)}
+h2{font-size:1.2rem;margin:0 0 .5rem}
+.btn,button{display:block;width:100%;min-height:3rem;padding:.75rem;border:0;border-radius:6px;background:#006b36;color:#fff;font:bold 1rem Arial,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
+.sec{background:#4a4a4a}
+label{display:block;font-weight:bold;margin:1rem 0 .25rem}
+input,select{width:100%;min-height:3rem;padding:.5rem;font:1rem Arial,sans-serif;border:2px solid #767676;border-radius:6px;background:#fff;color:#222}
+:focus-visible{outline:3px solid #000;outline-offset:2px}
+h2:focus{outline:none}
+.skip{position:absolute;left:-999px}
+.skip:focus{left:0;top:0;background:#fff;padding:.75rem;z-index:9}
+#offline{background:#8a1f1f;color:#fff;text-align:center;padding:.5rem;font-weight:bold}
+#info{margin:.5rem 0 0;color:#333}
+#erro{color:#8a1f1f;font-weight:bold}
+ul{list-style:none;padding:0;margin:0 0 1rem}
+.item{border-top:1px solid #ccc;padding:.75rem 0}
+.tag{display:inline-block;margin-top:.25rem;padding:.1rem .5rem;border-radius:4px;font-size:.875rem;font-weight:bold}
+.pend{background:#fff3cd;color:#5c4400}
+.ok{background:#d9f2e3;color:#0b4f2a}
+</style>
 </head>
 <body>
-    <div id="offline-alert" class="offline-badge" role="alert">
-        Conexão perdida. Modo Offline Ativo.
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<div id="offline" role="alert" hidden>Sem internet. Você pode continuar usando o aplicativo.</div>
+
+<header>
+  <h1>Saúde Favela-Lite</h1>
+  <p>Atendimento na Atenção Primária (e-SUS APS)</p>
+</header>
+
+<main id="conteudo">
+  <section id="home">
+    <div class="card">
+      <h2 tabindex="-1">Nova consulta</h2>
+      <p>Marque seu atendimento na unidade de saúde.</p>
+      <a class="btn" href="#agendar">Agendar consulta</a>
     </div>
-    
-    <header>
-        <h1 style="margin: 0; font-size: 1.5rem;">Saúde Favela-Lite</h1>
-        <p style="margin: 5px 0 0 0; font-size: 0.9rem;">Interface Rápida e-SUS APS</p>
-    </header>
+    <div class="card">
+      <h2 tabindex="-1">Minhas consultas</h2>
+      <p>Veja as consultas que você marcou.</p>
+      <a class="btn sec" href="#historico">Ver minhas consultas</a>
+    </div>
+  </section>
 
-    <main>
-        <div class="card">
-            <h2 style="font-size: 1.2rem; margin-top: 0;">Nova Consulta</h2>
-            <p>Agende seu atendimento na UBS mais próxima.</p>
-            <button aria-label="Iniciar fluxo de agendamento de consulta" onclick="iniciarAgendamento()">Agendar Agora</button>
-        </div>
+  <section id="agendar" hidden>
+    <div class="card">
+      <h2 tabindex="-1">Agendar consulta</h2>
+      <form id="form">
+        <label for="nome">Seu nome</label>
+        <input id="nome" required autocomplete="name">
+        <label for="ubs">Unidade de saúde</label>
+        <select id="ubs" required></select>
+        <p id="info" aria-live="polite"></p>
+        <label for="motivo">Motivo</label>
+        <select id="motivo" required></select>
+        <label for="data">Dia</label>
+        <input id="data" type="date" required>
+        <label for="hora">Horário</label>
+        <select id="hora" required></select>
+        <p id="erro" role="alert"></p>
+        <button type="submit">Confirmar agendamento</button>
+      </form>
+    </div>
+    <a class="btn sec" href="#home">Voltar</a>
+  </section>
 
-        <div class="card">
-            <h2 style="font-size: 1.2rem; margin-top: 0;">Minhas Consultas</h2>
-            <p>Histórico e acompanhamento de exames.</p>
-            <button aria-label="Ver histórico de consultas" style="background-color: #555;">Ver Histórico</button>
-        </div>
-    </main>
+  <section id="historico" hidden>
+    <div class="card">
+      <h2 tabindex="-1">Minhas consultas</h2>
+      <p id="msg" role="status"></p>
+      <ul id="lista"></ul>
+      <a class="btn" href="#agendar">Agendar outra consulta</a>
+    </div>
+    <a class="btn sec" href="#home">Voltar</a>
+  </section>
+</main>
 
-    <script>
-        // Registra o motor PWA (Service Worker) no navegador
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('sw.js')
-                    .then(reg => console.log('Service Worker instalado no escopo:', reg.scope))
-                    .catch(err => console.error('Erro no Service Worker:', err));
-            });
-        }
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = d => d.split('-').reverse().join('/');
 
-        // Listeners para o comportamento visual offline/online
-        window.addEventListener('offline', () => document.getElementById('offline-alert').style.display = 'block');
-        window.addEventListener('online', () => document.getElementById('offline-alert').style.display = 'none');
+// DADOS DE EXEMPLO: trocar pelos dados reais das unidades (CNES / SMS-Rio)
+const UNIDADES = [
+  {id:'u1', nome:'Clínica da Família Exemplo 1', end:'Rua Exemplo, 100', hor:'Segunda a sexta, 8h às 17h'},
+  {id:'u2', nome:'Clínica da Família Exemplo 2', end:'Avenida Exemplo, 250', hor:'Segunda a sexta, 7h às 18h'}
+];
+const MOTIVOS = ['Consulta geral','Pré-natal','Vacina','Saúde da criança','Retorno ou exames'];
+const HORARIOS = ['08:00','09:00','10:00','11:00','13:00','14:00','15:00','16:00'];
 
-        // Simulação transacional para o MVP
-        function iniciarAgendamento() {
-            alert('MVP: Integração com IndexedDB chamada com sucesso. Agendamento salvo localmente.');
-        }
-    </script>
+/* ---------- IndexedDB ---------- */
+let _db;
+function abrirDB() {
+  return _db || (_db = new Promise((ok, erro) => {
+    const r = indexedDB.open('favela-lite', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('agendamentos', {keyPath:'id', autoIncrement:true});
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => { _db = null; erro(r.error); };
+  }));
+}
+async function tx(modo, fn) {
+  const db = await abrirDB();
+  return new Promise((ok, erro) => {
+    const t = db.transaction('agendamentos', modo);
+    const req = fn(t.objectStore('agendamentos'));
+    t.oncomplete = () => ok(req.result);
+    t.onerror = t.onabort = () => erro(t.error);
+  });
+}
+const salvar = a => tx('readwrite', s => s.put(a));
+const listar = () => tx('readonly', s => s.getAll());
+
+/* ---------- Sincronização ---------- */
+// STUB: aqui entra a chamada real ao e-SUS APS (no artigo, integração apenas modelada).
+const enviarParaESUS = a => new Promise(ok => setTimeout(ok, 300));
+let sincronizando = false;
+async function sincronizar() {
+  if (sincronizando || !navigator.onLine) return;
+  sincronizando = true;
+  try {
+    for (const a of (await listar()).filter(x => x.status === 'pendente')) {
+      await enviarParaESUS(a);
+      a.status = 'sincronizado';
+      await salvar(a);
+    }
+  } catch (e) { console.error('Falha ao sincronizar:', e); }
+  sincronizando = false;
+  if (location.hash === '#historico') renderHistorico();
+}
+async function pedirSync() {
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    if ('sync' in reg) await reg.sync.register('sync-agendamentos');
+  } catch (e) {}
+  sincronizar();
+}
+
+/* ---------- Telas ---------- */
+async function renderHistorico() {
+  let lista = [];
+  try { lista = (await listar()).sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora)); } catch (e) {}
+  $('lista').innerHTML = lista.length ? lista.map(a => `
+    <li class="item"><strong>${fmt(a.data)} às ${a.hora}</strong><br>
+    ${esc(a.motivo)} · ${esc(a.unidade)}<br>Paciente: ${esc(a.nome)}<br>
+    <span class="tag ${a.status === 'pendente' ? 'pend' : 'ok'}">${a.status === 'pendente' ? 'Salvo no celular, aguardando envio' : 'Sincronizado'}</span></li>`).join('')
+    : '<li class="item">Você ainda não marcou nenhuma consulta.</li>';
+}
+
+function rota(foco = true) {
+  const h = location.hash.slice(1);
+  const id = ['agendar', 'historico'].includes(h) ? h : 'home';
+  document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== id);
+  if (id !== 'historico') $('msg').textContent = '';
+  if (id === 'historico') renderHistorico();
+  if (foco) { scrollTo(0, 0); $(id).querySelector('h2').focus(); }
+}
+
+/* ---------- Formulário ---------- */
+const opcoes = (arr, f) => '<option value="">Escolha…</option>' + arr.map(f).join('');
+$('ubs').innerHTML = opcoes(UNIDADES, u => `<option value="${u.id}">${esc(u.nome)}</option>`);
+$('motivo').innerHTML = opcoes(MOTIVOS, m => `<option>${esc(m)}</option>`);
+$('hora').innerHTML = opcoes(HORARIOS, h => `<option>${h}</option>`);
+$('data').min = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+
+$('ubs').addEventListener('change', () => {
+  const u = UNIDADES.find(x => x.id === $('ubs').value);
+  $('info').textContent = u ? `Endereço: ${u.end}. Funcionamento: ${u.hor}.` : '';
+});
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const u = UNIDADES.find(x => x.id === $('ubs').value);
+  $('erro').textContent = '';
+  try {
+    await salvar({
+      nome: $('nome').value.trim(), unidade: u.nome, motivo: $('motivo').value,
+      data: $('data').value, hora: $('hora').value, status: 'pendente', criadoEm: Date.now()
+    });
+  } catch (err) {
+    $('erro').textContent = 'Não foi possível salvar. Tente de novo.';
+    return;
+  }
+  e.target.reset();
+  $('info').textContent = '';
+  $('msg').textContent = navigator.onLine
+    ? 'Consulta salva. Enviando para a unidade.'
+    : 'Consulta salva no seu celular. Ela será enviada quando a internet voltar.';
+  location.hash = '#historico';
+  pedirSync();
+});
+
+/* ---------- Rede e Service Worker ---------- */
+const atualizarRede = () => { $('offline').hidden = navigator.onLine; };
+addEventListener('online', () => { atualizarRede(); sincronizar(); });
+addEventListener('offline', atualizarRede);
+addEventListener('hashchange', () => rota());
+
+if ('serviceWorker' in navigator) {
+  addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(err => console.error('Erro no Service Worker:', err));
+  });
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'sincronizar') sincronizar(); });
+}
+
+atualizarRede();
+rota(false);
+sincronizar();
+</script>
 </body>
 </html>
